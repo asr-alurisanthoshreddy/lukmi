@@ -82,56 +82,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           ),
 
           // ============================================================
-          // TOP SEARCH / TITLE OVERLAY
-          // ============================================================
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: AppColors.background.withValues(alpha: 0.90),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    )
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.explore, color: AppColors.pink, size: 22),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Nearby Creators (${mapState.users.length})',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryText,
-                        ),
-                      ),
-                    ),
-                    if (mapState.isLoading)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.pink,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          // ============================================================
-          // RECENTER FLOATING BUTTON
+          // RECENTER FLOATING BUTTON (Google Maps Blue Dot)
           // ============================================================
           Positioned(
             right: 16,
@@ -140,7 +91,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               heroTag: 'recenter_map_fab',
               onPressed: _recenterMap,
               backgroundColor: AppColors.surface,
-              foregroundColor: AppColors.pink,
+              foregroundColor: const Color(0xFF4285F4), // Google Maps Blue
               elevation: 4,
               child: const Icon(Icons.my_location),
             ),

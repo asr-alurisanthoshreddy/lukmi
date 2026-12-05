@@ -46,6 +46,16 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Environment configuration
-env/.env
-env/.env.local
+# Environment configuration & sensitive keys (NEVER commit to git)
+*.env
+.env
+.env.*
+*.env.*
+**/env/.env
+**/env/.env*
+**/*.env
+**/*.env.*
+local.properties
+**/local.properties
+key.properties
+**/key.properties

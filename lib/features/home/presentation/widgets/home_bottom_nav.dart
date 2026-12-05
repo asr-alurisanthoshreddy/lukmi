@@ -17,8 +17,8 @@ class HomeBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isHomeSelected = selectedIndex == 0;
-    final isDiscoverSelected = selectedIndex == 1;
-    final isMapSelected = selectedIndex == 2;
+    final isMapSelected = selectedIndex == 1;
+    final isEventsSelected = selectedIndex == 2;
     final isChatSelected = selectedIndex == 3;
     final isProfileSelected = selectedIndex == 4;
 
@@ -30,9 +30,9 @@ class HomeBottomNav extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 56.0,
+          height: 60.0,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -43,150 +43,89 @@ class HomeBottomNav extends StatelessWidget {
                 GestureDetector(
                   onTap: () => onTabSelected?.call(0),
                   behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: isHomeSelected ? AppColors.primaryGradient : null,
-                      color: isHomeSelected ? null : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: isHomeSelected
-                          ? [
-                              BoxShadow(
-                                color: AppColors.pink.withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              )
-                            ]
-                          : [],
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
                     child: Icon(
-                      Icons.home,
+                      isHomeSelected ? Icons.home : Icons.home_outlined,
                       color: isHomeSelected ? Colors.white : AppColors.mutedText,
-                      size: 24,
+                      size: isHomeSelected ? 28 : 26,
                     ),
                   ),
                 ),
 
                 // ==========================================================
-                // 2. DISCOVER / SEARCH TAB (INDEX 1)
+                // 2. MAP TAB (GOOGLE MAPS LOCATION PIN - INDEX 1)
                 // ==========================================================
                 GestureDetector(
                   onTap: () => onTabSelected?.call(1),
                   behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: isDiscoverSelected ? AppColors.primaryGradient : null,
-                      color: isDiscoverSelected ? null : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: isDiscoverSelected
-                          ? [
-                              BoxShadow(
-                                color: AppColors.pink.withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              )
-                            ]
-                          : [],
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
                     child: Icon(
-                      Icons.search,
-                      color: isDiscoverSelected ? Colors.white : AppColors.mutedText,
-                      size: 24,
+                      isMapSelected ? Icons.location_on_rounded : Icons.location_on_outlined,
+                      color: isMapSelected ? Colors.white : AppColors.mutedText,
+                      size: isMapSelected ? 28 : 26,
                     ),
                   ),
                 ),
 
                 // ==========================================================
-                // 3. MAP TAB (VISUAL CENTER - INDEX 2)
+                // 3. EVENTS TAB (CALENDAR / EVENTS - INDEX 2)
                 // ==========================================================
                 GestureDetector(
                   onTap: () => onTabSelected?.call(2),
                   behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: isMapSelected ? AppColors.primaryGradient : null,
-                      color: isMapSelected ? null : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: isMapSelected
-                          ? [
-                              BoxShadow(
-                                color: AppColors.pink.withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              )
-                            ]
-                          : [],
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
                     child: Icon(
-                      isMapSelected ? Icons.map : Icons.map_outlined,
-                      color: isMapSelected ? Colors.white : AppColors.mutedText,
-                      size: 24,
+                      isEventsSelected ? Icons.event_rounded : Icons.event_outlined,
+                      color: isEventsSelected ? Colors.white : AppColors.mutedText,
+                      size: isEventsSelected ? 28 : 26,
                     ),
                   ),
                 ),
 
                 // ==========================================================
-                // 4. CHAT TAB (INDEX 3)
+                // 4. CHAT TAB (SNAPCHAT-INSPIRED CHAT BUBBLE - INDEX 3)
                 // ==========================================================
                 GestureDetector(
                   onTap: () => onTabSelected?.call(3),
                   behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: isChatSelected ? AppColors.primaryGradient : null,
-                      color: isChatSelected ? null : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: isChatSelected
-                          ? [
-                              BoxShadow(
-                                color: AppColors.pink.withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              )
-                            ]
-                          : [],
-                    ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
                     child: Icon(
-                      isChatSelected ? Icons.chat_bubble : Icons.chat_bubble_outline,
+                      isChatSelected ? Icons.chat_bubble_rounded : Icons.chat_bubble_outline_rounded,
                       color: isChatSelected ? Colors.white : AppColors.mutedText,
-                      size: 24,
+                      size: isChatSelected ? 28 : 26,
                     ),
                   ),
                 ),
 
                 // ==========================================================
-                // 5. PROFILE TAB (INDEX 4)
+                // 5. PROFILE TAB (CIRCULAR AVATAR - INDEX 4)
                 // ==========================================================
                 GestureDetector(
                   onTap: () => onTabSelected?.call(4),
                   behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                  child: Container(
                     padding: const EdgeInsets.all(2), // 2px ring spacing
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isProfileSelected ? AppColors.pink : Colors.transparent,
-                        width: 2, // 2px accent ring when selected
+                        color: isProfileSelected ? Colors.white : Colors.transparent,
+                        width: 2, // 2px white highlight ring when selected
                       ),
                     ),
                     child: ClipOval(
                       child: Container(
-                        width: 28,
-                        height: 28,
+                        width: 30,
+                        height: 30,
                         color: AppColors.surface,
                         child: avatarUrl != null && avatarUrl!.isNotEmpty
                             ? CachedNetworkImage(
                                 imageUrl: avatarUrl!,
-                                width: 28,
-                                height: 28,
+                                width: 30,
+                                height: 30,
                                 fit: BoxFit.cover,
                                 placeholder: (context, url) => Container(
                                   color: AppColors.surface,
