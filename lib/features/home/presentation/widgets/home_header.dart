@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lukmi/core/theme/app_colors.dart';
+import 'package:lukmi/features/discovery/presentation/screens/discover_screen.dart';
 import 'package:lukmi/features/notifications/presentation/providers/notification_provider.dart';
 import 'package:lukmi/features/notifications/presentation/screens/notifications_screen.dart';
 
@@ -31,6 +32,27 @@ class HomeHeader extends ConsumerWidget {
               ),
             ),
             const Spacer(),
+
+            // ==========================================================
+            // SEARCH ICON BUTTON
+            // ==========================================================
+            IconButton(
+              icon: const Icon(
+                Icons.search,
+                color: AppColors.primaryText,
+                size: 26,
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const DiscoverScreen(),
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(width: 4),
 
             // ==========================================================
             // NOTIFICATION BELL ICON WITH UNREAD BADGE

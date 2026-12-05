@@ -44,12 +44,6 @@ class _ChatListScreenState extends ConsumerState<ChatListScreen> {
             color: AppColors.primaryText,
           ),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined, color: AppColors.primaryText),
-            onPressed: () {},
-          ),
-        ],
       ),
       body: Column(
         children: [

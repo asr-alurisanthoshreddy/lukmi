@@ -2,6 +2,7 @@ import '../../../stories/models/story_item.dart';
 import '../../../stories/models/story_preview.dart';
 import '../../../discovery/models/discovery_profile.dart';
 import '../../../profile/models/user_profile.dart';
+import '../../../profile/data/mock/profile_mock_data.dart';
 import '../../models/home_feed_item.dart';
 
 class MockData {
@@ -10,29 +11,7 @@ class MockData {
   // ================================================================
 
   static UserProfile getMockUserProfile() {
-    return const UserProfile(
-      id: 'current_user_1',
-      name: 'Alex Morgan',
-      username: 'alex_morgan',
-      avatarUrl:
-          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-      bio:
-          'Digital Creator & Visual Artist 🎨✨ | Exploring new horizons with Lukmi',
-      postsCount: 42,
-      followersCount: 1280,
-      followingCount: 384,
-      postMediaUrls: [
-        'https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=400&q=80',
-        'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=400&q=80',
-      ],
-    );
+    return ProfileMockData.getMockProfile();
   }
 
   // ================================================================

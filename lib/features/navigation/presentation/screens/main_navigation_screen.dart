@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lukmi/features/chat/presentation/screens/chat_list_screen.dart';
-import 'package:lukmi/features/discovery/presentation/screens/discover_screen.dart';
+import 'package:lukmi/features/events/presentation/screens/events_screen.dart';
 import 'package:lukmi/features/home/presentation/providers/home_provider.dart';
 import 'package:lukmi/features/home/presentation/screens/home_screen.dart';
 import 'package:lukmi/features/home/presentation/widgets/home_bottom_nav.dart';
@@ -31,8 +31,8 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
             index: _currentIndex,
             children: const [
               HomeScreen(showBottomNav: false),
-              DiscoverScreen(),
               MapScreen(),
+              EventsScreen(),
               ChatListScreen(),
               ProfileScreen(),
             ],

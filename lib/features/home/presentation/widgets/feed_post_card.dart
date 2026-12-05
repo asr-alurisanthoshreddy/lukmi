@@ -15,6 +15,175 @@ class FeedPostCard extends StatelessWidget {
     required this.onJoinEvent,
   });
 
+  void _showCommentsBottomSheet(BuildContext context, HomeFeedItem item) {
+    final TextEditingController commentController = TextEditingController();
+    List<Map<String, String>> localComments = [
+      {
+        'name': 'Zoe Miller',
+        'avatar': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80',
+        'text': 'This is stunning! 😍',
+        'time': '2h ago'
+      },
+      {
+        'name': 'Ethan Vance',
+        'avatar': 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+        'text': 'Amazing composition and lighting!',
+        'time': '4h ago'
+      },
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setStateModal) {
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Container(
+                height: MediaQuery.of(context).size.height * 0.6,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                child: Column(
+                  children: [
+                    // Drag handle
+                    Container(
+                      width: 36,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white24,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const Text(
+                      'Comments',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const Divider(color: Colors.white10, height: 20),
+                    Expanded(
+                      child: localComments.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'No comments yet. Be the first to comment!',
+                                style: TextStyle(color: AppColors.mutedText),
+                              ),
+                            )
+                          : ListView.separated(
+                              itemCount: localComments.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 16),
+                              itemBuilder: (context, index) {
+                                final c = localComments[index];
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 16,
+                                      backgroundImage:
+                                          CachedNetworkImageProvider(c['avatar']!),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          RichText(
+                                            text: TextSpan(
+                                              style: const TextStyle(fontSize: 13, color: Colors.white),
+                                              children: [
+                                                TextSpan(
+                                                  text: '${c['name']} ',
+                                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                                ),
+                                                TextSpan(
+                                                  text: c['text'],
+                                                  style: const TextStyle(color: Colors.white70),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            c['time']!,
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: AppColors.mutedText,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(Icons.favorite_border, size: 14, color: AppColors.mutedText),
+                                  ],
+                                );
+                              },
+                            ),
+                    ),
+                    const Divider(color: Colors.white10, height: 16),
+                    Row(
+                      children: [
+                        const CircleAvatar(
+                          radius: 16,
+                          backgroundColor: AppColors.background,
+                          child: Icon(Icons.person, size: 18, color: AppColors.mutedText),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: commentController,
+                            style: const TextStyle(color: Colors.white, fontSize: 13),
+                            decoration: const InputDecoration(
+                              hintText: 'Add a comment...',
+                              hintStyle: TextStyle(color: AppColors.mutedText, fontSize: 13),
+                              border: InputBorder.none,
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            if (commentController.text.trim().isNotEmpty) {
+                              setStateModal(() {
+                                localComments.add({
+                                  'name': 'Alex Morgan',
+                                  'avatar': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80',
+                                  'text': commentController.text.trim(),
+                                  'time': 'Just now',
+                                });
+                                commentController.clear();
+                              });
+                            }
+                          },
+                          child: const Text(
+                            'Post',
+                            style: TextStyle(
+                              color: AppColors.pink,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEvent = item.type == FeedItemType.eventPost;
@@ -144,29 +313,99 @@ class FeedPostCard extends StatelessWidget {
             ),
 
           // ==========================================================
-          // ACTION ROW
+          // ACTION ROW WITH SIDE-BY-SIDE COUNTS (LIKES, COMMENTS, SHARES)
           // ==========================================================
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+            padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
             child: Row(
               children: [
-                IconButton(
-                  icon: Icon(
-                    item.isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: item.isLiked ? AppColors.pink : Colors.white,
-                    size: 24,
+                // Likes with count
+                InkWell(
+                  onTap: () => onLikeToggle(item.id),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      children: [
+                        Icon(
+                          item.isLiked ? Icons.favorite : Icons.favorite_border,
+                          color: item.isLiked ? AppColors.pink : Colors.white,
+                          size: 24,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${item.likesCount}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  onPressed: () => onLikeToggle(item.id),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.chat_bubble_outline, color: Colors.white, size: 22),
-                  onPressed: () {},
+
+                const SizedBox(width: 4),
+
+                // Comments with count (taps to open Instagram-style comments sheet)
+                InkWell(
+                  onTap: () => _showCommentsBottomSheet(context, item),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.chat_bubble_outline,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${item.commentsCount}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.send_outlined, color: Colors.white, size: 22),
-                  onPressed: () {},
+
+                const SizedBox(width: 4),
+
+                // Share / Send with count
+                InkWell(
+                  onTap: () {},
+                  borderRadius: BorderRadius.circular(8),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                    child: Row(
+                      children: const [
+                        Icon(
+                          Icons.send_outlined,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          '3',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+
                 const Spacer(),
+
                 IconButton(
                   icon: const Icon(Icons.bookmark_border, color: Colors.white, size: 24),
                   onPressed: () {},
@@ -176,22 +415,13 @@ class FeedPostCard extends StatelessWidget {
           ),
 
           // ==========================================================
-          // LIKES, CAPTION, HASHTAGS & COMMENTS
+          // CAPTION & HASHTAGS (WITHOUT "VIEW ALL COMMENTS")
           // ==========================================================
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${item.likesCount} likes',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 4),
                 if (item.caption != null)
                   RichText(
                     text: TextSpan(
@@ -219,14 +449,6 @@ class FeedPostCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: () {},
-                  child: Text(
-                    'View all ${item.commentsCount} comments',
-                    style: const TextStyle(color: AppColors.mutedText, fontSize: 12),
-                  ),
-                ),
               ],
             ),
           ),
@@ -242,10 +464,13 @@ class CircleBorderAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CircleAvatar(
-      radius: 18,
-      backgroundColor: AppColors.surface,
-      backgroundImage: CachedNetworkImageProvider(url),
-    );
+    selfWidget() {
+      return CircleAvatar(
+        radius: 18,
+        backgroundColor: AppColors.surface,
+        backgroundImage: CachedNetworkImageProvider(url),
+      );
+    }
+    return selfWidget();
   }
 }
