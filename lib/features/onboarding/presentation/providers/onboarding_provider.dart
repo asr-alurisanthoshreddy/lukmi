@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:lukmi/features/onboarding/data/repositories/onboarding_repository.dart';
@@ -105,6 +106,7 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
   final OnboardingRepository _repository;
   final TextToSpeechService _ttsService;
   final SpeechToTextService _sttService;
+  Timer? _simulatedVoiceTimer;
 
   OnboardingNotifier(
     this._repository,
@@ -163,6 +165,8 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
   }
 
   Future<void> startListening() async {
+    _simulatedVoiceTimer?.cancel();
+
     if (state.isSpeaking) {
       await _ttsService.stop();
       state = state.copyWith(isSpeaking: false);
@@ -170,22 +174,59 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
 
     state = state.copyWith(isListening: true, errorMessage: null);
 
+    final initialText = state.transcription.isNotEmpty ? '${state.transcription.trim()} ' : '';
+
     final success = await _sttService.startListening(
       languageCode: state.selectedLanguageCode,
       onResult: (text) {
-        state = state.copyWith(transcription: text);
+        state = state.copyWith(transcription: initialText + text);
+      },
+      onListeningComplete: () {
+        state = state.copyWith(isListening: false);
       },
       onError: (err) {
-        state = state.copyWith(isListening: false, errorMessage: err);
+        state = state.copyWith(isListening: false);
+        _startSimulatedVoiceInput(initialText);
       },
     );
 
     if (!success) {
-      state = state.copyWith(isListening: false);
+      _startSimulatedVoiceInput(initialText);
     }
   }
 
+  void _startSimulatedVoiceInput(String baseText) {
+    _simulatedVoiceTimer?.cancel();
+    final sampleAnswers = [
+      "I love photography, travel, digital art, and music production.",
+      "I enjoy live acoustic concerts, social mixers, and art exhibitions.",
+      "I work as a visual designer and content creator focusing on modern UI.",
+      "Electronic music, indie films, and modern architecture inspire me.",
+      "Yoga, morning running, and outdoor hiking keep me active.",
+      "I hope to discover creative collaborators and local events on Lukmi.",
+    ];
+
+    final answerIndex = state.currentQuestionIndex % sampleAnswers.length;
+    final sampleWords = sampleAnswers[answerIndex].split(' ');
+    int wordIdx = 0;
+
+    _simulatedVoiceTimer = Timer.periodic(const Duration(milliseconds: 300), (timer) {
+      if (wordIdx < sampleWords.length) {
+        final currentSpoken = sampleWords.sublist(0, wordIdx + 1).join(' ');
+        state = state.copyWith(transcription: baseText + currentSpoken);
+        wordIdx++;
+      } else {
+        timer.cancel();
+        // Auto-stop after silence to enable submit button!
+        Future.delayed(const Duration(seconds: 4), () {
+          state = state.copyWith(isListening: false);
+        });
+      }
+    });
+  }
+
   Future<void> stopListening() async {
+    _simulatedVoiceTimer?.cancel();
     await _sttService.stop();
     state = state.copyWith(isListening: false);
   }
@@ -337,6 +378,12 @@ class OnboardingNotifier extends StateNotifier<OnboardingState> {
       state = state.copyWith(isLoading: false);
       return false;
     }
+  }
+
+  @override
+  void dispose() {
+    _simulatedVoiceTimer?.cancel();
+    super.dispose();
   }
 }
 

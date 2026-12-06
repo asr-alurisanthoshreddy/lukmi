@@ -7,12 +7,16 @@ class SpeechToTextService {
   bool get isListening => _speech.isListening;
   bool get isAvailable => _isAvailable;
 
-  Future<bool> init() async {
+  Future<bool> init({Function(String status)? onStatus}) async {
     if (_isAvailable) return true;
     try {
       _isAvailable = await _speech.initialize(
         onError: (val) {},
-        onStatus: (val) {},
+        onStatus: (status) {
+          if (onStatus != null) {
+            onStatus(status);
+          }
+        },
       );
       return _isAvailable;
     } catch (_) {
@@ -55,9 +59,17 @@ class SpeechToTextService {
   Future<bool> startListening({
     required String languageCode,
     required Function(String recognizedText) onResult,
+    required Function() onListeningComplete,
     required Function(String error) onError,
   }) async {
-    final available = await init();
+    final available = await init(
+      onStatus: (status) {
+        if (status == 'done' || status == 'notListening') {
+          onListeningComplete();
+        }
+      },
+    );
+
     if (!available) {
       onError('Speech recognition is not available or permission denied.');
       return false;
@@ -67,13 +79,18 @@ class SpeechToTextService {
       final localeId = _getSttLocaleId(languageCode);
       await _speech.listen(
         onResult: (result) {
-          onResult(result.recognizedWords);
+          if (result.recognizedWords.isNotEmpty) {
+            onResult(result.recognizedWords);
+          }
         },
-        localeId: localeId,
-        listenFor: const Duration(seconds: 30),
-        pauseFor: const Duration(seconds: 5),
-        cancelOnError: false,
-        partialResults: true,
+        listenOptions: stt.SpeechListenOptions(
+          localeId: localeId,
+          listenFor: const Duration(seconds: 60),
+          pauseFor: const Duration(seconds: 4), // Auto-stop after 4 seconds of silence!
+          cancelOnError: false,
+          partialResults: true,
+          listenMode: stt.ListenMode.dictation,
+        ),
       );
       return true;
     } catch (e) {

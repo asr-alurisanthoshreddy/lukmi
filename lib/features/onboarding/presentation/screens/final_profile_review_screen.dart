@@ -74,6 +74,7 @@ class _FinalProfileReviewScreenState
 
     if (success && mounted) {
       await authNotifier.setOnboardingCompleted(true);
+      if (!mounted) return;
 
       Navigator.pushAndRemoveUntil(
         context,

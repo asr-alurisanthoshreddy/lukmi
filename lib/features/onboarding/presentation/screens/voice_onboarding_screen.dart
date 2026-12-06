@@ -23,7 +23,7 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
     super.initState();
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: const Duration(milliseconds: 900),
     )..repeat(reverse: true);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -36,7 +36,6 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
     if (user != null) {
       final notifier = ref.read(onboardingProvider.notifier);
       await notifier.initOnboarding(user.id);
-      // Automatically read first question aloud!
       notifier.speakCurrentQuestion();
     }
   }
@@ -52,10 +51,8 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
     final user = ref.read(authProvider).user;
     if (user == null) return;
 
-    final state = ref.read(onboardingProvider);
     final notifier = ref.read(onboardingProvider.notifier);
 
-    // Sync manual text edit if user typed/edited transcription
     if (_textEditingController.text.trim().isNotEmpty) {
       notifier.updateTranscription(_textEditingController.text.trim());
     }
@@ -65,7 +62,6 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
     if (success && mounted) {
       final updatedState = ref.read(onboardingProvider);
 
-      // If all questions answered, move to Photo Upload!
       if (updatedState.currentQuestionIndex >= updatedState.questions.length) {
         Navigator.pushReplacement(
           context,
@@ -85,8 +81,9 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
     final notifier = ref.read(onboardingProvider.notifier);
     final currentQ = onboardingState.currentQuestion;
 
-    // Sync controller with state transcription
-    if (_textEditingController.text != onboardingState.transcription) {
+    // Stream real-time recognized words directly into controller
+    if (_textEditingController.text != onboardingState.transcription &&
+        !onboardingState.isSubmittingAnswer) {
       _textEditingController.text = onboardingState.transcription;
       _textEditingController.selection = TextSelection.fromPosition(
         TextPosition(offset: _textEditingController.text.length),
@@ -122,7 +119,7 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
                         horizontal: 20.0, vertical: 12.0),
                     child: Column(
                       children: [
-                        // Progress Bar
+                        // Progress Indicator Bar
                         LinearProgressIndicator(
                           value: (onboardingState.currentQuestionIndex + 1) /
                               onboardingState.questions.length,
@@ -155,12 +152,12 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
                           ],
                         ),
 
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 16),
 
-                        // Prominent Question Display Card
+                        // Prominent Question Box
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(20),
@@ -169,7 +166,7 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.pink.withValues(alpha: 0.15),
+                                color: AppColors.pink.withValues(alpha: 0.12),
                                 blurRadius: 16,
                                 spreadRadius: 1,
                               ),
@@ -189,7 +186,7 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
                                     ),
                                     onPressed: () => notifier.speakCurrentQuestion(),
                                   ),
-                                  const SizedBox(width: 6),
+                                  const SizedBox(width: 4),
                                   Expanded(
                                     child: Text(
                                       onboardingState.isSpeaking
@@ -208,12 +205,12 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               Text(
                                 currentQ.getLocalizedText(
                                     onboardingState.selectedLanguageCode),
                                 style: const TextStyle(
-                                  fontSize: 19,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: Colors.white,
                                   height: 1.35,
@@ -225,7 +222,7 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
 
                         const SizedBox(height: 20),
 
-                        // Animated Central Microphone Interaction Area
+                        // Central Microphone Interaction Area
                         GestureDetector(
                           onTap: () {
                             if (onboardingState.isListening) {
@@ -282,10 +279,13 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
 
                         Text(
                           onboardingState.isListening
-                              ? 'Listening... Speak your answer now'
-                              : 'Tap microphone to start speaking',
+                              ? 'Listening... Words appear in real-time below'
+                              : onboardingState.transcription.isNotEmpty
+                                  ? 'Paused after 4s silence. Tap mic to add more words.'
+                                  : 'Tap microphone to start speaking',
+                          textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 12,
                             fontWeight: onboardingState.isListening
                                 ? FontWeight.bold
                                 : FontWeight.normal,
@@ -297,32 +297,18 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
 
                         const SizedBox(height: 16),
 
-                        // Error message if STT/TTS or submission fails
-                        if (onboardingState.errorMessage != null) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.redAccent.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Text(
-                              onboardingState.errorMessage!,
-                              style: const TextStyle(
-                                  color: Colors.redAccent, fontSize: 12),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                        ],
-
-                        // Transcription Review Paragraph Box
+                        // Real-Time Spoken Words Paragraph Box
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: AppColors.surface,
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.white10),
+                              border: Border.all(
+                                color: onboardingState.isListening
+                                    ? AppColors.pink.withValues(alpha: 0.5)
+                                    : Colors.white10,
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,20 +317,40 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    const Text(
-                                      'Your Answer Transcription',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.mutedText,
-                                      ),
+                                    Row(
+                                      children: [
+                                        if (onboardingState.isListening)
+                                          Container(
+                                            margin: const EdgeInsets.only(right: 6),
+                                            width: 8,
+                                            height: 8,
+                                            decoration: const BoxDecoration(
+                                              color: AppColors.pink,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        Text(
+                                          onboardingState.isListening
+                                              ? 'Live Speech Transcription...'
+                                              : 'Answer Paragraph (Editable)',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: onboardingState.isListening
+                                                ? AppColors.pink
+                                                : AppColors.mutedText,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                     if (onboardingState.transcription.isNotEmpty)
                                       IconButton(
                                         icon: const Icon(Icons.clear,
                                             size: 18, color: AppColors.mutedText),
-                                        onPressed: () =>
-                                            notifier.updateTranscription(''),
+                                        onPressed: () {
+                                          _textEditingController.clear();
+                                          notifier.updateTranscription('');
+                                        },
                                         constraints: const BoxConstraints(),
                                         padding: EdgeInsets.zero,
                                       ),
@@ -362,7 +368,7 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
                                     ),
                                     decoration: const InputDecoration(
                                       hintText:
-                                          'Your recognized speech will appear here. You can also edit text manually...',
+                                          'Speak into microphone or type manually... Words appear immediately as you speak.',
                                       hintStyle: TextStyle(
                                         color: AppColors.mutedText,
                                         fontSize: 13,
@@ -381,7 +387,7 @@ class _VoiceOnboardingScreenState extends ConsumerState<VoiceOnboardingScreen>
 
                         const SizedBox(height: 16),
 
-                        // Submit Answer Button
+                        // Submit Answer Button (Enabled when transcription is non-empty)
                         SizedBox(
                           width: double.infinity,
                           height: 50,

@@ -229,7 +229,7 @@ class _PhotoUploadScreenState extends ConsumerState<PhotoUploadScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(4),
                               decoration: const BoxDecoration(
-                                color: Colors.black70,
+                                color: Colors.black54,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(Icons.close,
