@@ -10,6 +10,14 @@
 	<string>Lukmi</string>
 	<key>GoogleMapsApiKey</key>
 	<string>$(GOOGLE_MAPS_API_KEY)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Lukmi requires microphone access for voice-guided onboarding.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Lukmi requires speech recognition to transcribe your spoken answers during onboarding.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Lukmi requires camera access so you can take profile photos.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Lukmi requires photo library access so you can select profile photos.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
